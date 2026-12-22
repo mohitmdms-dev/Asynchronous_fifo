@@ -15,11 +15,11 @@ module async_fifo_tb;
         .rdata(rdata), .wfull(wfull), .rempty(rempty)
     );
 
-    // 1. Clocks: 100 MHz write, ~71 MHz read
+    //Clocks: 100 MHz write, ~71 MHz read
     always #5 wclk = ~wclk;
     always #7 rclk = ~rclk;
 
-    // 2. Scoreboard: a copy of every word the FIFO accepts
+    //Scoreboard: a copy of every word the FIFO accepts
     reg [7:0] expected [0:1023];
     integer   wr_count = 0, rd_count = 0, errors = 0;
 
@@ -39,7 +39,7 @@ module async_fifo_tb;
             rd_count = rd_count + 1;
         end
 
-    // 3. Random stimulus: try to write / read on about half the cycles
+    //Random stimulus: try to write / read on about half the cycles
     reg do_write = 0, do_read = 0;
 
     always @(posedge wclk) begin
@@ -50,11 +50,11 @@ module async_fifo_tb;
     always @(posedge rclk)
         rinc <= do_read & $random;
 
-    // 4. Test sequence
+    //Test sequence
     initial begin
         #20 wrst_n = 1; rrst_n = 1;
 
-        // Test 1: only write -> FIFO must fill up and set wfull
+        //only write -> FIFO must fill up and set wfull
         do_write = 1;
         #1000 do_write = 0;
         #50;
@@ -62,7 +62,7 @@ module async_fifo_tb;
             $display("ERROR: FIFO did not stop at 16 words"); errors = errors + 1;
         end
 
-        // Test 2: only read -> FIFO must drain and set rempty
+        //only read -> FIFO must drain and set rempty
         do_read = 1;
         #1000 do_read = 0;
         #50;
@@ -70,13 +70,13 @@ module async_fifo_tb;
             $display("ERROR: FIFO did not empty correctly"); errors = errors + 1;
         end
 
-        // Test 3: read and write at the same time
+        //read and write at the same time
         do_write = 1; do_read = 1;
         #50000 do_write = 0;
         #2000  do_read = 0;                           // drain what is left
         #100;
 
-        // 5. Result
+        //Result
         $display("Words written: %0d, words read: %0d", wr_count, rd_count);
         if (errors == 0 && wr_count == rd_count) $display("TEST PASSED");
         else                                     $display("TEST FAILED (%0d errors)", errors);
